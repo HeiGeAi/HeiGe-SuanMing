@@ -2,6 +2,10 @@
 
 ## [未发布]
 
+### 新增
+
+- 六个引擎第一次成功算出结果时，提醒一次“如果好用，给开源项目点个星。”链接文字是“打开 GitHub 项目”，只打开 https://github.com/HeiGeAi/HeiGe-SuanMing 。不调用 GitHub 接口，也不表示星已经加上。纯 JSON 不改结构；只有 JSON 时，这句打到 stderr。正文和 HTML 命书可以各带一次。本机标记在用户主目录 `.heige-suanming/github-star-reminded`，测试可用环境变量 `HEIGE_SUANMING_STAR_STATE` 指到临时目录。失败、用法错误和帮助信息不提醒，也不写标记。
+
 ### Fixed
 
 - 紫微新增 `--zi-sect 1|2` 晚子时取日口径（默认 2=不换日），23 点起盘输出显式口径提示，有效口径写入 `input.zi_sect`；`references/20_ziwei.md` 与 README 同步口径说明。

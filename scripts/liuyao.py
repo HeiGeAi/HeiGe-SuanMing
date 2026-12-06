@@ -34,6 +34,7 @@ if _HERE not in sys.path:
 # 卦底座从 meihua 引入；五行表与年份闸门从 paipan 引入（唯一真源，避免多处拷贝漂移）
 from meihua import GUA64, TRIGRAM_YAO, YAO_TO_TRIGRAM, XIANTIAN, TRIGRAM_WX  # noqa: E402
 from paipan import ZHI_WUXING, WUXING_SHENG, WUXING_KE, YEAR_MIN, YEAR_MAX  # noqa: E402
+import star_nudge  # noqa: E402
 
 # 京房纳甲：各经卦所纳天干（内卦用, 外卦用）
 NAJIA_GAN = {"乾": ("甲", "壬"), "坤": ("乙", "癸"), "震": ("庚", "庚"), "巽": ("辛", "辛"),
@@ -270,9 +271,11 @@ def main():
     if args.json:
         import json
         print(json.dumps(pan, ensure_ascii=False, indent=2))
+        star_nudge.emit_plain(sys.stderr)
     else:
         yao_bits = [1 if m in (7, 9) else 0 for m in marks]
         print(render_text(pan, yao_bits, args.query))
+        star_nudge.emit_plain()
 
 
 if __name__ == "__main__":

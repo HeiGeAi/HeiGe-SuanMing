@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+import star_nudge
+
 __version__ = "0.2.0"
 RULE_PROFILE = "eight_star_v1"
 _LEVEL_STRENGTH = {"L1": 4, "L2": 3, "L3": 2, "L4": 1, None: 1}
@@ -520,7 +522,7 @@ def _default_html_path(result: Dict[str, Any]) -> Path:
     return Path.cwd() / "手机号八星报告-{}.html".format(suffix)
 
 
-def render_phone_energy_html(result: Dict[str, Any]) -> str:
+def render_phone_energy_html(result: Dict[str, Any], star_nudge_html: str = "") -> str:
     """将八星结构结果渲染为项目统一的 noir-vermilion 风格 HTML。"""
     input_data = result.get("input", {})
     summary = result.get("summary", {})
@@ -576,7 +578,7 @@ section{padding:76px 0;position:relative}.sec-head{display:flex;align-items:base
 .modifier-card{display:grid;grid-template-columns:72px 1fr;gap:20px;align-items:start;padding:24px 0;border-top:1px solid var(--line-soft)}.modifier-digit{width:64px;height:64px;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold-deep);color:var(--gold-bright);font-family:var(--num);font-size:38px;font-style:italic}.modifier-card h3{font-size:20px;font-weight:600;color:var(--paper);margin-bottom:7px}.modifier-card p{font-size:15px;color:var(--paper-dim);margin-bottom:12px}.basis{display:inline-block;font-family:var(--num);font-size:12.5px;color:var(--jade-bright);background:rgba(94,132,120,.1);border:1px solid rgba(94,132,120,.28);border-radius:3px;padding:2px 10px;overflow-wrap:anywhere;max-width:100%}.empty-state{padding:25px;color:var(--paper-dim);border:1px solid var(--line-soft)}
 .signature{min-height:82vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:90px 28px;overflow:hidden;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);background:radial-gradient(58% 56% at 50% 40%,rgba(63,107,134,.12),transparent 70%)}.sig-word{font-size:clamp(150px,38vw,360px);font-weight:900;line-height:1;color:var(--paper);text-shadow:0 0 42px rgba(94,147,179,.6),0 0 96px rgba(63,107,134,.34)}.sig-caption{text-align:center;max-width:590px;margin-top:18px}.sig-caption h2{font-size:clamp(27px,5vw,44px);color:var(--gold-bright);letter-spacing:.14em;font-weight:600}.sig-caption p{font-size:clamp(16px,2.4vw,18px);color:var(--paper-dim);line-height:2.05;margin-top:13px}
 .limits{border:1px solid var(--gold-deep);padding:36px 32px;background:radial-gradient(600px 300px at 50% 0,rgba(217,115,51,.09),transparent),linear-gradient(160deg,rgba(28,25,34,.7),rgba(12,11,14,.4))}.limits h3{font-size:22px;color:var(--gold-bright);font-weight:600;margin-bottom:18px}.limits ul{padding-left:22px;color:var(--paper-dim);font-size:15px;line-height:2}.limits p{color:var(--paper-dim);font-size:14px;margin-top:18px}
-footer{text-align:center;padding:60px 28px 84px;border-top:1px solid var(--line-soft);margin-top:40px;position:relative;z-index:1}footer .disc{font-size:13px;color:var(--paper-faint);max-width:620px;margin:0 auto 26px;line-height:1.95;font-style:italic}footer .sig-stamp{font-size:26px;color:var(--gold-deep);font-weight:900}footer .date{font-family:var(--num);font-size:13px;color:var(--paper-faint);letter-spacing:.2em;margin-top:8px;font-style:italic}
+footer{text-align:center;padding:60px 28px 84px;border-top:1px solid var(--line-soft);margin-top:40px;position:relative;z-index:1}footer .disc{font-size:13px;color:var(--paper-faint);max-width:620px;margin:0 auto 26px;line-height:1.95;font-style:italic}footer .sig-stamp{font-size:26px;color:var(--gold-deep);font-weight:900}footer .date{font-family:var(--num);font-size:13px;color:var(--paper-faint);letter-spacing:.2em;margin-top:8px;font-style:italic}footer .disc a{color:var(--gold-bright)}
 .intro,.note{font-size:16px;line-height:1.95;color:var(--paper-dim);margin-bottom:24px}.note{font-size:14px}.hero h1{font-size:clamp(30px,9vw,90px);letter-spacing:.02em;max-width:100%;overflow-wrap:anywhere;white-space:normal}.hero .verse{max-width:610px}.text-link{display:inline-block;color:var(--gold-bright);padding:10px 0;font-size:15px;min-height:44px}.subheading{font-size:23px;font-weight:600;color:var(--gold-bright);margin:34px 0 18px}.practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.signature{min-height:40vh}.sig-caption h2{font-size:clamp(24px,5vw,40px);text-wrap:balance}.faq details,.method{border-top:1px solid var(--line);padding:16px 0}.faq summary,.method summary{cursor:pointer;min-height:44px;color:var(--gold-bright);font-size:17px}.faq p{font-size:16px;color:var(--paper-dim);padding:8px 0 12px}.reading-index a.rules-link{min-height:44px;padding:8px 0;font-size:14px;color:#8f3028}.pair-top{flex-wrap:wrap}.pair-level{white-space:normal;overflow-wrap:anywhere}.focus-item>div,.reading-heading>div,.modifier-card>div,.sec-head>div{min-width:0}a:focus-visible,summary:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}.reading-field p,.action-inset p,.self-check p,.focus-item p,.practice-step p,.combination p{font-size:16px;color:#c6bdab}.action-inset h4:not(:first-child){margin-top:16px}
 @media(max-width:680px){.hero{padding:56px 18px 40px}.hero h1{font-size:clamp(26px,8vw,48px);white-space:normal;overflow-wrap:anywhere}.hero .pre{font-size:13px;letter-spacing:.25em}.hero .meta{font-size:14px;line-height:1.65;max-width:320px}.hero-links{margin-top:26px}.scroll-cue{position:static;writing-mode:horizontal-tb;letter-spacing:.15em;margin-top:24px;min-height:44px;display:flex;align-items:center}.scroll-cue:after{display:none}.reading-index{margin:54px 0 22px;padding:52px 18px 18px}.reading-index ol{grid-template-columns:repeat(2,minmax(0,1fr));}.reading-index li:last-child{grid-column:auto}.reading-index a{min-height:100px;padding:14px 12px}.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.result-summary{padding:22px 18px}.result-summary-head{display:block}.result-summary-note{text-align:left;margin-top:18px}.result-sequence{grid-template-columns:repeat(2,minmax(0,1fr))}.result-distribution{grid-template-columns:repeat(2,minmax(0,1fr))}.pair-grid{grid-template-columns:1fr}.reading-chapter{padding:24px 18px}.reading-heading h3{font-size:22px}.combination-grid,.practice-grid{grid-template-columns:1fr}.focus-item,.combination,.practice-step{padding:20px 18px}.star-row{grid-template-columns:92px 1fr 25px;gap:9px}.star-name{font-size:15px;display:block}.star-name small{display:block;margin-top:2px}.modifier-card{grid-template-columns:56px 1fr;gap:14px}.modifier-digit{width:52px;height:52px;font-size:30px}.limits{padding:28px 22px}}@media(max-width:360px){.overview-grid{grid-template-columns:1fr}.reading-index ol{grid-template-columns:1fr}.reading-index li:last-child{grid-column:auto}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{@page{size:A4;margin:12mm}body{background:#fff!important;color:#111!important;font-size:11pt}body *{color:#111!important;text-shadow:none!important}body:before,body:after,.scroll-cue,.hero-links,.reading-index{display:none!important}.wrap{max-width:none;padding:0}.hero{min-height:auto;padding:24mm 12mm}section{padding:12mm 0}.hero h1,.hero .verse,.sec-title,.sig-word,.sig-caption h2,.limits h3{color:#111!important;text-shadow:none!important}.pair-card,.stat,.limits,.heige-read,.reading-chapter,.focus-item,.combination,.practice-step,.modifier-card{background:#fff!important;box-shadow:none!important}.pair-grid,.overview-grid,.limits,.heige-read,.reading-chapters,.focus-list,.combination-grid,.practice-grid{border-color:#777!important}.heige-read span{color:#111!important;background:#fff!important;border:1px solid #777}.signature{min-height:auto;background:#fff!important}.pair-card,.stat,.modifier-card,.limits,.heige-read,.focus-item,.combination,.practice-step{break-inside:avoid}.reading-field,.self-check,.action-inset{break-inside:avoid}.reading-chapter{break-inside:auto}.faq details{break-inside:avoid}.practice-grid,.combination-grid{display:block}.practice-step{margin-bottom:16px}.action-inset,.self-check{background:#fff!important}.hero h1{font-size:42pt}footer{margin-top:0;padding:4mm 0;break-inside:avoid}}
@@ -603,7 +605,7 @@ footer{text-align:center;padding:60px 28px 84px;border-top:1px solid var(--line-
 <section id="modifiers" aria-labelledby="modifiers-title" tabindex="-1"><div class="sec-head"><div class="sec-no">07</div><div><h2 class="sec-title" id="modifiers-title">0 / 5 提示</h2><div class="sec-sub">position notes</div></div></div><p class="lead">当前规则不会把 0 和 5 单独算成八星，而是看看它们出现在数字中间或号码首尾时，是否需要多留意一个位置提示。这不是现实影响的倍数。</p><div>{modifier_cards}</div><div class="heige-read"><span>黑哥解读</span><p>这里的 0 和 5 更像连接符或位置标记。先看它连接的基础组合，再决定是否有对应的现实场景；如果没有，就保留为未验证信息。</p></div></section>
 <section class="signature" aria-label="报告寄语"><div class="sig-caption"><h2>让改变，落在行动里。</h2><p>从一个真实场景开始，保留有帮助的做法。<br>理解自己，比记住一个星名更重要。</p></div></section>
 <section id="limits" aria-labelledby="limits-title" tabindex="-1"><div class="sec-head"><div class="sec-no">08</div><div><h2 class="sec-title" id="limits-title">规则与边界</h2><div class="sec-sub">rules and limits</div></div></div><div class="limits"><h3>计算口径与解读来源</h3><p>{profile} · 引擎 v{version} · {kind} · {digits_count} 位输入。{input_policy}</p><details open class="method"><summary>为什么优先读这些主题？</summary><p>{main_explanation}</p><p>{tail_explanation}</p><p>L1、L2、L3、L4 的排序权重依次为 4、3、2、1；伏位使用权重 1，但没有 L 等级。这些数字不测量现实能量。</p></details><ul>{limitations}</ul><p>解读文案版本：{reading_version}。{reading_basis}</p><p>号码标题已遮蔽中间位，但详细数字对及顺序可能用于还原号码，因此这不是匿名报告；公开分享前请移除详细依据。若进行八字交叉分析，应先独立运行八字排盘，再把「号码结构层」与「八字交叉层」分开说明。</p></div><div class="heige-read"><span>黑哥解读</span><p>规则版本决定了数字对如何归类，解读文案版本决定了怎么把术语翻成自查问题。换一个流派或 profile，结果可能不同；这份报告的价值在于口径固定、过程可复盘，而不是替你对人生做确定结论。</p></div></section>
-</main></div><footer><p class="disc">本报告是传统文化研究与自我认知参考，非预言或保证，不承诺改运消灾。健康、财富、婚姻、事故和投资等现实问题，请结合事实与专业意见理性判断。</p><div class="sig-stamp">手机号八星 · 结构报告</div><div class="date">{profile} · 引擎 v{version}</div></footer>
+</main></div><footer>{star_nudge}<p class="disc">本报告是传统文化研究与自我认知参考，非预言或保证，不承诺改运消灾。健康、财富、婚姻、事故和投资等现实问题，请结合事实与专业意见理性判断。</p><div class="sig-stamp">手机号八星 · 结构报告</div><div class="date">{profile} · 引擎 v{version}</div></footer>
 </body></html>""".format(
         css=css,
         masked=masked,
@@ -642,14 +644,15 @@ footer{text-align:center;padding:60px 28px 84px;border-top:1px solid var(--line-
         combination_cards=_combination_cards(reading),
         practice_cards=_practice_cards(reading),
         reading_version=_esc(reading["version"]),
+        star_nudge=star_nudge_html,
     )
     return html_report
 
 
-def write_phone_energy_html(result: Dict[str, Any], output_path: Any) -> Path:
+def write_phone_energy_html(result: Dict[str, Any], output_path: Any, star_nudge_html: str = "") -> Path:
     """将八星结果写入 HTML 文件，并返回绝对路径。"""
     path = Path(output_path).expanduser().resolve()
-    rendered = render_phone_energy_html(result)
+    rendered = render_phone_energy_html(result, star_nudge_html)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(rendered, encoding="utf-8")
     return path
@@ -671,17 +674,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.html is not None:
         output_path = Path(args.html) if args.html else _default_html_path(result)
         try:
-            report_path = write_phone_energy_html(result, output_path)
+            report_path = write_phone_energy_html(
+                result, output_path, star_nudge.html_fragment_for_success())
         except (OSError, PhoneEnergyError) as exc:
             print("HTML 报告生成失败：{}".format(exc), file=sys.stderr)
             return 2
         print("HTML 报告已生成：{}".format(report_path))
+        star_nudge.emit_plain()
         return 0
     if args.as_json:
         indent = 2 if args.pretty else None
         print(json.dumps(result, ensure_ascii=False, indent=indent, sort_keys=bool(args.pretty)))
+        star_nudge.emit_plain(sys.stderr)
     else:
         _print_text(result)
+        star_nudge.emit_plain()
     return 0
 
 

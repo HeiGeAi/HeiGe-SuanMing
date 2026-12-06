@@ -34,6 +34,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 # 天干地支表统一从 paipan 引入（唯一真源，避免多处拷贝漂移）
 from paipan import GAN, ZHI, GAN_YINYANG, YEAR_MIN, YEAR_MAX  # noqa: E402
+import star_nudge  # noqa: E402
 
 GAN_IDX = {g: i for i, g in enumerate(GAN)}
 ZHI_IDX = {z: i for i, z in enumerate(ZHI)}
@@ -522,8 +523,10 @@ def main():
     if args.json:
         import json
         print(json.dumps(chart, ensure_ascii=False, indent=2))
+        star_nudge.emit_plain(sys.stderr)
     else:
         print(render_text(chart))
+        star_nudge.emit_plain()
 
 
 if __name__ == "__main__":
