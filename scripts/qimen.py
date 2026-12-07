@@ -35,6 +35,7 @@ if _HERE not in sys.path:
 from paipan import (GAN, ZHI, YEAR_MIN, YEAR_MAX,  # noqa: E402
                     GAN_WUXING, GAN_YINYANG, ZHI_WUXING,
                     WUXING_SHENG, WUXING_KE)
+import star_nudge  # noqa: E402
 
 GAN_IDX = {g: i for i, g in enumerate(GAN)}
 ZHI_IDX = {z: i for i, z in enumerate(ZHI)}
@@ -719,8 +720,10 @@ def main():
         ap.error(str(e))
     if a.json:
         print(json.dumps(pan, ensure_ascii=False, indent=2))
+        star_nudge.emit_plain(sys.stderr)
     else:
         print(render_text(pan))
+        star_nudge.emit_plain()
 
 
 if __name__ == "__main__":

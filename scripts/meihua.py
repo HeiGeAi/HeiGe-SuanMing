@@ -31,6 +31,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 # 五行表与年份闸门统一从 paipan 引入，避免两处定义漂移（paipan 为原始核心引擎，零本地依赖）
 from paipan import ZHI, WUXING_SHENG, WUXING_KE, YEAR_MIN, YEAR_MAX  # noqa: E402
+import star_nudge  # noqa: E402
 
 # 先天八卦数：乾1 兑2 离3 震4 巽5 坎6 艮7 坤8
 XIANTIAN = {1: "乾", 2: "兑", 3: "离", 4: "震", 5: "巽", 6: "坎", 7: "艮", 8: "坤"}
@@ -345,8 +346,10 @@ def main():
     if args.json:
         import json
         print(json.dumps(chart, ensure_ascii=False, indent=2))
+        star_nudge.emit_plain(sys.stderr)
     else:
         print(render_text(chart, args.query))
+        star_nudge.emit_plain()
 
 
 if __name__ == "__main__":

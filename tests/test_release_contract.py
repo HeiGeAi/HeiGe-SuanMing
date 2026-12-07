@@ -68,6 +68,7 @@ class TestReleaseContractV1180(unittest.TestCase):
             "奇门": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_qimen.py").countTestCases(),
             "手机号八星": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_phone_energy.py").countTestCases(),
             "命例复现": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_documented_examples.py").countTestCases(),
+            "点星提醒": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_star_nudge.py").countTestCases(),
             "发布契约": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_release_contract.py").countTestCases(),
         }
         self.assertNotIn("一层文本加三个脚本", readme)
@@ -84,6 +85,7 @@ class TestReleaseContractV1180(unittest.TestCase):
             f"Liu Yao {component_counts['六爻']}, Zi Wei Dou Shu {component_counts['紫微']}, "
             f"Qi Men Dun Jia {component_counts['奇门']}, Phone energy {component_counts['手机号八星']}, "
             f"documented examples {component_counts['命例复现']}, "
+            f"star reminders {component_counts['点星提醒']}, "
             f"and release contracts {component_counts['发布契约']}"
         )
         self.assertIn(chinese_counts, readme)
