@@ -1077,7 +1077,6 @@ def main():
         ap.error(str(e))
     if args.json:
         print(json.dumps(chart, ensure_ascii=False, indent=2))
-        star_nudge.emit_plain(sys.stderr)
     else:
         print(render_text(chart))
         star_nudge.emit_plain()

@@ -4,13 +4,13 @@ description: 四柱八字与紫微斗数命理排盘推演，兼梅花易数、�
 license: PolyForm Noncommercial 1.0.0
 metadata:
   trigger: /bazi-mingli
-  version: 1.18.0
+  version: 1.19.0
   engine-version: 1.5.0
   meihua-version: 1.2.0
   liuyao-version: 1.2.0
   ziwei-version: 1.3.0
   qimen-version: 1.2.1
-  phone-energy-version: 0.2.0
+  phone-energy-version: 0.3.0
 ---
 
 # 八字命理 · 精确排盘与系统推演
@@ -28,11 +28,11 @@ metadata:
 
 ## 开源项目点星提醒（只在第一次成功时出现）
 
-任一引擎第一次成功给出结果时，输出里会有一句“如果好用，给开源项目点个星。”链接文字是“打开 GitHub 项目”，地址只指向 https://github.com/HeiGeAi/HeiGe-SuanMing 。
+任一引擎第一次成功给出正文或 HTML 结果时，输出里会有一句“如果好用，给开源项目点个星。”链接文字是“打开 GitHub 项目”，地址只指向 https://github.com/HeiGeAi/HeiGe-SuanMing 。
 
 转述结果时保留这句提醒和链接。同一次交付里，给人看的正文和 HTML 命书可以各放一次。HTML 用新标签页打开，并写 `rel="noopener noreferrer"`。不要把这句话写进 JSON。不要调用 GitHub 接口，不要使用 token，不要写“已加星”或“点一下就成功”。页面上的 Star 仍由用户自己点。
 
-失败、用法错误、只看帮助不会出现这句，也不算已经提醒过。第二次及以后的成功结果不再出现。本机标记在用户主目录 `.heige-suanming/github-star-reminded`，不写进仓库，也不写进命书。测试用环境变量 `HEIGE_SUANMING_STAR_STATE` 把标记目录指到临时目录。
+`--json` 输出、失败、用法错误、只看帮助不会出现这句，也不算已经提醒过。第二次及以后的成功结果不再出现。本机标记在用户主目录 `.heige-suanming/github-star-reminded`，不写进仓库，也不写进命书。测试用环境变量 `HEIGE_SUANMING_STAR_STATE` 把标记目录指到临时目录。
 
 ## 先路由 · 明确用户要什么
 
@@ -180,7 +180,7 @@ python3 scripts/phone_energy.py <号码> --html [输出路径]
 
 用户主动提供出生信息后，先独立运行 `scripts/paipan.py`，再做“号码结构层 × 八字交叉层”解释；不生成没有依据的混合命运分。
 
-手机号基础分析默认交付 CLI 或 JSON 结构。用户要求正式报告时，使用 `--html` 生成沿用项目命书视觉系统的单页 HTML。报告先展示脱敏号码、可识别组数、相邻数字拆解、八星分布和尾部结果，再进入白话主结论，随后逐个绑定数字对、生活场景、自查问题、沟通句式和可检查的改善行动；同时包含卷首、结构统计、相邻数字对、八星分布、0/5 修饰、七天行动计划、规则边界和黑哥解读。解释文案读取 `references/phone_energy_readings_v1.json`，当前版本为 `eight_star_reading_v1`。手机号八星引擎当前版本为 `0.2.0`。报告不写入原始完整号码，也不包含脚本；不得把星名写成确定性的人格、疾病、事故、财富或关系结论。
+手机号基础分析默认交付 CLI 或 JSON 结构。用户要求正式报告时，使用 `--html` 生成沿用项目命书视觉系统的单页 HTML。报告先展示脱敏号码、可识别组数、相邻数字拆解、八星分布和尾部结果，再进入白话主结论，随后逐个绑定数字对、生活场景、自查问题、沟通句式和可检查的改善行动；同时包含卷首、结构统计、相邻数字对、八星分布、0/5 修饰、七天行动计划、规则边界和黑哥解读。解释文案读取 `references/phone_energy_readings_v1.json`，当前版本为 `eight_star_reading_v1`。手机号八星引擎当前版本为 `0.3.0`。报告不写入原始完整号码，也不包含脚本；不得把星名写成确定性的人格、疾病、事故、财富或关系结论。
 
 ## 第 10 步 · 综合总评
 
@@ -376,7 +376,7 @@ python3 scripts/qimen.py <年> <月> <日> <时> [分] --zi-sect 2  # 夜子时�
 ## 命例库与测试
 
 - `cases/` — 完整推演范例：每例由 `scripts/paipan.py` 实跑真盘 + 第 0 到 10 步完整走一遍 + 每条断语带依据，生辰虚构脱敏。想学怎么把方法落到一个真盘，先看这里。
-- `tests/` — 回归测试：`test_paipan.py`（八字排盘，古法定式校验纯函数 + 立春/节气/日期变更线/未知时辰/子时/大运/流月流日/合婚独立时区等边界）+ `test_meihua.py`（梅花起卦，「观梅占」黄金例及农历边界）+ `test_liuyao.py`（六爻装卦，京房纳甲/八宫世应/六亲/六神与子时口径）+ `test_ziwei.py`（紫微安星+命主身主+飞化自化，并锁定闰月与换年配置锚点）+ `test_qimen.py`（奇门排局+置闰 35 用例电池+跨年符头+断局标注）+ `test_documented_examples.py`（四个命例的真实 CLI 输出与文档逐字比对，另核正文十神、藏干、起运、岁运与候选格局条件，HTML 示例的盘面与大运星运对照）+ `test_star_nudge.py`（第一次成功才提醒点星，失败与帮助不记标记）+ `test_release_contract.py`（最低依赖、版本、文档、Tag CI 触发与打印契约）。改动脚本后在项目根目录运行 `./.venv/bin/python -m unittest discover -s tests`，全绿再用。
+- `tests/` — 回归测试：`test_paipan.py`（八字排盘，古法定式校验纯函数 + 立春/节气/日期变更线/未知时辰/子时/大运/流月流日/合婚独立时区等边界）+ `test_meihua.py`（梅花起卦，「观梅占」黄金例及农历边界）+ `test_liuyao.py`（六爻装卦，京房纳甲/八宫世应/六亲/六神与子时口径）+ `test_ziwei.py`（紫微安星+命主身主+飞化自化，并锁定闰月与换年配置锚点）+ `test_qimen.py`（奇门排局+置闰 35 用例电池+跨年符头+断局标注）+ `test_documented_examples.py`（四个命例的真实 CLI 输出与文档逐字比对，另核正文十神、藏干、起运、岁运与候选格局条件，HTML 示例的盘面与大运星运对照）+ `test_star_nudge.py`（第一次成功才提醒点星，JSON、失败与帮助不提醒也不记标记）+ `test_release_contract.py`（依赖锁定、版本、文档、Tag CI 触发与打印契约）。改动脚本后在项目根目录运行 `./.venv/bin/python -m unittest discover -s tests`，全绿再用。
 
 ## 断语风格
 

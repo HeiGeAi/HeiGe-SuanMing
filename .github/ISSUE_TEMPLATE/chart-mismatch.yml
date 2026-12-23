@@ -1,0 +1,59 @@
+name: 排盘结果对不上
+description: 脚本算出的结果和历书、其他排盘工具或书上不一致
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        issue 是公开的。**请不要填写真实姓名、完整手机号，也不要贴别人的生辰。**
+        能用虚构生辰复现时，请优先用虚构的。
+  - type: dropdown
+    id: engine
+    attributes:
+      label: 哪个引擎
+      options:
+        - 八字 paipan.py
+        - 紫微 ziwei.py
+        - 梅花 meihua.py
+        - 六爻 liuyao.py
+        - 奇门 qimen.py
+        - 手机号八星 phone_energy.py
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 引擎版本
+      description: 运行对应脚本加 --version 可以看到
+      placeholder: bazi paipan v1.5.0
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: 完整命令
+      description: 包括时区、经度、子时口径等参数
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 脚本给出的结果
+      description: 贴出有问题的那几行就行
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你认为正确的结果和依据
+      description: 请写明依据来自哪本历书、哪本书的哪一节，或哪个排盘工具及其口径设置
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 隐私确认
+      options:
+        - label: 内容里没有真实姓名、完整手机号或他人的生辰
+          required: true

@@ -4,7 +4,7 @@
 
 手机号八星是独立的数字结构分析引擎。它回答“号码由哪些相邻数字组合构成、这些组合在指定规则版本中对应什么星”，不替代八字命盘，也不把八星结果、八字五行和其他占测结果自动合并成一个命运分。
 
-当前版本：`eight_star_v1`。计算引擎：`scripts/phone_energy.py` v0.2.0。
+当前版本：`eight_star_v1`。计算引擎：`scripts/phone_energy.py` v0.3.0。
 
 ## 输入契约
 
@@ -15,12 +15,13 @@ python3 scripts/phone_energy.py 13812345678 --exclude-leading-one --json
 python3 scripts/phone_energy.py 13812345678 --html output/手机号八星报告.html
 ```
 
-- 输入可包含空格、短横线、括号等格式字符，脚本只保留数字。
+- 输入可包含空格、短横线、括号等格式字符，脚本只保留数字。全角数字会先转成半角再计算。
+- 规则版本用 `--profile` 指定，目前只有 `eight_star_v1`。
 - 支持 `mobile`、`plate`、`address`、`general` 四种号码类型。
 - 默认保留完整输入。只有明确传入 `--exclude-leading-one` 且号码类型为 `mobile` 时，才排除固定首位 `1`。
 - 结构化结果中的手机号使用脱敏值。相邻数字对本身属于分析依据，会按组输出。
 - 不含数字、未知号码类型或未知规则版本时，脚本以非零状态退出。
-- `--html [PATH]` 生成沿用项目命书视觉系统的单页 HTML 报告；不指定路径时写入当前目录的脱敏文件名。报告除了结构统计，还会按 `references/phone_energy_readings_v1.json` 给出主导星白话解读、生活场景、自查问题、沟通句式、七天行动练习和完成标准。
+- `--html [PATH]` 生成沿用项目命书视觉系统的单页 HTML 报告；不指定路径时写入当前目录的 `output/`，文件名只带脱敏后的尾号。报告除了结构统计，还会按 `references/phone_energy_readings_v1.json` 给出主导星白话解读、生活场景、自查问题、沟通句式、七天行动练习和完成标准。
 
 ## 计算顺序
 
