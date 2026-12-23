@@ -6,15 +6,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class TestReleaseContractV1180(unittest.TestCase):
-    def test_declared_minimum_dependency_matches_supported_runtime(self):
+class TestReleaseContract(unittest.TestCase):
+    def test_dependency_is_pinned_exactly_and_python_range_is_tested(self):
+        # 只要求精确锁定，不写死版本号，否则 Dependabot 的升级 PR 必然变红
         requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
-        self.assertRegex(requirements, r"(?m)^lunar_python==1\.4\.8$")
+        pins = [line for line in requirements.splitlines() if line and not line.startswith("#")]
+        self.assertEqual(1, len(pins))
+        self.assertRegex(pins[0], r"^lunar_python==\d+\.\d+\.\d+$")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-        self.assertIn("Python 3.7 to 3.13", readme)
-        self.assertIn("'3.7'", workflow)
-        self.assertIn("'3.13'", workflow)
+        self.assertIn("Python 3.8 to 3.14", readme)
+        self.assertIn("'3.8'", workflow)
+        self.assertIn("'3.14'", workflow)
 
     def test_version_tags_trigger_the_same_ci_matrix(self):
         workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
@@ -22,28 +25,35 @@ class TestReleaseContractV1180(unittest.TestCase):
 
     def test_actions_are_pinned_to_immutable_commits(self):
         workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-        self.assertRegex(workflow, r"actions/checkout@[0-9a-f]{40} # v4\.4\.0")
-        self.assertRegex(workflow, r"actions/setup-python@[0-9a-f]{40} # v5\.6\.0")
+        uses = re.findall(r"(?m)^\s*- uses: (.+)$", workflow)
+        self.assertTrue(uses)
+        for item in uses:
+            self.assertRegex(item, r"^[\w.-]+/[\w.-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$")
+
+    def test_branch_protection_gate_depends_on_the_test_matrix(self):
+        workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertRegex(workflow, r"(?m)^  ci-ok:\n    if: always\(\)\n    needs: \[test\]$")
+        self.assertIn('test "$TEST_RESULT" = "success"', workflow)
 
     def test_version_metadata_matches_engines(self):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         expected = {
-            "version": "1.18.0",
+            "version": "1.19.0",
             "engine-version": "1.5.0",
             "meihua-version": "1.2.0",
             "liuyao-version": "1.2.0",
             "ziwei-version": "1.3.0",
             "qimen-version": "1.2.1",
-            "phone-energy-version": "0.2.0",
+            "phone-energy-version": "0.3.0",
         }
         for key, version in expected.items():
             self.assertIn(f"  {key}: {version}", skill)
 
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn("skill-1.18.0", readme)
+        self.assertIn("skill-1.19.0", readme)
         self.assertIn("engine-1.5.0", readme)
-        self.assertRegex(changelog, r"(?m)^## \[1\.18\.0\] - 2026-09-20$")
+        self.assertRegex(changelog, r"(?m)^## \[1\.19\.0\] - 2026-12-23$")
 
         scripts = {
             "paipan.py": "1.5.0",
@@ -51,6 +61,7 @@ class TestReleaseContractV1180(unittest.TestCase):
             "liuyao.py": "1.2.0",
             "ziwei.py": "1.3.0",
             "qimen.py": "1.2.1",
+            "phone_energy.py": "0.3.0",
         }
         for name, version in scripts.items():
             source = (ROOT / "scripts" / name).read_text(encoding="utf-8")
@@ -60,36 +71,19 @@ class TestReleaseContractV1180(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         test_count = unittest.defaultTestLoader.discover(str(ROOT / "tests")).countTestCases()
-        component_counts = {
-            "八字": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_paipan.py").countTestCases(),
-            "梅花": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_meihua.py").countTestCases(),
-            "六爻": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_liuyao.py").countTestCases(),
-            "紫微": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_ziwei.py").countTestCases(),
-            "奇门": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_qimen.py").countTestCases(),
-            "手机号八星": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_phone_energy.py").countTestCases(),
-            "命例复现": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_documented_examples.py").countTestCases(),
-            "点星提醒": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_star_nudge.py").countTestCases(),
-            "发布契约": unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_release_contract.py").countTestCases(),
-        }
+        # README 只写下限，新增测试不必同步改中英文数字；测试被删到下限以下时变红
+        floor_zh = re.search(r"`tests/` 有 (\d+) 多个测试", readme)
+        floor_en = re.search(r"suite contains more than (\d+) checks", readme)
+        self.assertIsNotNone(floor_zh)
+        self.assertIsNotNone(floor_en)
+        self.assertEqual(floor_zh.group(1), floor_en.group(1))
+        self.assertGreater(test_count, int(floor_zh.group(1)))
         self.assertNotIn("一层文本加三个脚本", readme)
         self.assertNotIn("text plus a script", readme)
         for script in ("paipan.py", "meihua.py", "liuyao.py", "ziwei.py", "qimen.py", "phone_energy.py"):
             self.assertIn(f"scripts/{script}", readme)
         self.assertIn("paipan.py 2000 8 16 --gender female", readme)
         self.assertIn("scripts/phone_energy.py 13812345678 --html", readme)
-        self.assertIn(f"`tests/` 共 {test_count} 个测试", readme)
-        self.assertIn(f"suite contains {test_count} checks", readme)
-        chinese_counts = " + ".join(f"{name} {count}" for name, count in component_counts.items())
-        english_counts = (
-            f"Bazi {component_counts['八字']}, Meihua {component_counts['梅花']}, "
-            f"Liu Yao {component_counts['六爻']}, Zi Wei Dou Shu {component_counts['紫微']}, "
-            f"Qi Men Dun Jia {component_counts['奇门']}, Phone energy {component_counts['手机号八星']}, "
-            f"documented examples {component_counts['命例复现']}, "
-            f"star reminders {component_counts['点星提醒']}, "
-            f"and release contracts {component_counts['发布契约']}"
-        )
-        self.assertIn(chinese_counts, readme)
-        self.assertIn(english_counts, readme)
         self.assertIn("八字／紫微必需", skill)
         self.assertIn("出生地与记录时区", skill)
         self.assertIn("出生时分及准确程度", skill)
@@ -107,7 +101,7 @@ class TestReleaseContractV1180(unittest.TestCase):
         self.assertNotIn('"开源 + 限定非商业用途"', readme)
         self.assertIn("`六煞` 现只包含", readme)
         self.assertIn("`门伏吟`", readme)
-        self.assertIn("phone-energy-version: 0.2.0", skill)
+        self.assertIn("phone-energy-version: 0.3.0", skill)
         self.assertIn("references/24_phone_energy.md", readme)
 
         qimen = (ROOT / "references" / "21_qimen.md").read_text(encoding="utf-8")

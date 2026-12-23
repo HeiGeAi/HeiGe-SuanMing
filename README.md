@@ -14,7 +14,7 @@
 
 <div align="center">
 
-![Skill](https://img.shields.io/badge/skill-1.18.0-7c3aed.svg)
+![Skill](https://img.shields.io/badge/skill-1.19.0-7c3aed.svg)
 ![Engine](https://img.shields.io/badge/engine-1.5.0-0e7490.svg)
 ![Agents](https://img.shields.io/badge/agents-universal-orange.svg)
 ![Recommended](https://img.shields.io/badge/recommended-Claude%20Opus%204.8-d97706.svg)
@@ -28,9 +28,18 @@
 
 </div>
 
+## v1.19.0 更新：维护版，不加新引擎
+
+- 历法库 `lunar_python` 升级到 1.5.0。升级前用 3 万多条四柱、节气和闰月结果做过新旧对拍，没有差异。
+- 最低支持 Python 3.8，CI 覆盖 3.8、3.11 和 3.14。仍在用 Python 3.7 的请留在 v1.18.0。
+- `--json` 只输出 JSON，不再附带点星提醒，合并 stdout 与 stderr 也能正常解析。
+- 手机号引擎支持全角数字；`--html` 不填路径时，报告写进当前目录的 `output/`。
+
+完整记录见 [CHANGELOG](CHANGELOG.md)，正式版本：[v1.19.0](https://github.com/HeiGeAi/HeiGe-SuanMing/releases/tag/v1.19.0)。发现排盘结果和历书对不上，请[提一个 issue](https://github.com/HeiGeAi/HeiGe-SuanMing/issues/new/choose)。
+
 ## v1.18.0 更新：手机号八星报告先看结果，再看解读
 
-新增并完善独立的手机号八星结构分析引擎 `scripts/phone_energy.py`，当前引擎版本为 `0.2.0`。输入手机号、车牌、门牌或其他数字串后，报告会先展示脱敏号码、相邻数字拆分、八星分布、主导主题和尾部组合，再用白话解释这些标签可能对应的日常场景，并给出可以试做七天的小行动。
+新增并完善独立的手机号八星结构分析引擎 `scripts/phone_energy.py`，当前引擎版本为 `0.3.0`。输入手机号、车牌、门牌或其他数字串后，报告会先展示脱敏号码、相邻数字拆分、八星分布、主导主题和尾部组合，再用白话解释这些标签可能对应的日常场景，并给出可以试做七天的小行动。
 
 报告默认不写入完整手机号，数字对、规则 profile、解读文案和行动建议分别保留，方便复核计算依据。手机号八星与八字、紫微、梅花、六爻、奇门保持独立，不会自动合并成一个命运分。原有标准报告末尾的功能提示继续保留，用户选择后才执行。
 
@@ -97,7 +106,7 @@ HeiGe-SuanMing 是一个**四柱八字命理引擎**，并内置**紫微斗数**
 - ✅ **六爻纳甲占卜（第三引擎）**：摇卦装卦全交脚本（纳甲干支、八宫世应、六亲、六神、动变卦、月建日辰旬空），按用神旺衰与动静生克细断一事，装卦定式以京房体系回归测试钉死
 - ✅ **紫微斗数安星（第四引擎）**：十二宫定位、五行局、紫微天府双星系、四化、六吉、禄存、六煞、大限小限、**命主身主、宫干飞化与离心向心自化、大限四化**交脚本按已测试口径计算；选定固定锚点曾与 iztro 2.5.8 显式配置比对，边界差异已记录
 - ✅ **奇门遁甲排局（第五引擎）**：时家转盘排局交脚本按已测试口径计算（**拆补与置闰双排局法**、地盘三奇六仪、旬首值符值使、天盘九星、八门飞宫、八神、旬空驿马、星门伏吟反吟），并输出**断局标注层**（逐宫十干克应、九星旺衰、击刑入墓门迫、格局清单、五不遇时）；置闰法有 35 项固定期望电池，但外部 oracle 的原始快照与版本仍需后续补档
-- ✅ **手机号八星结构分析（独立引擎 v0.2.0）**：按相邻数字对识别八星（天医、生气、延年、伏位、绝命、祸害、五鬼、六煞），输出主导星、吉凶结构、尾部组合、0/5 修饰、未识别数字对和规则依据；默认脱敏，不保存完整手机号，不混入出生日期命理
+- ✅ **手机号八星结构分析（独立引擎 v0.3.0）**：按相邻数字对识别八星（天医、生气、延年、伏位、绝命、祸害、五鬼、六煞），输出主导星、吉凶结构、尾部组合、0/5 修饰、未识别数字对和规则依据；默认脱敏，不保存完整手机号，不混入出生日期命理
 
 ### 适合谁
 
@@ -188,7 +197,7 @@ HeiGe-SuanMing 是一个**四柱八字命理引擎**，并内置**紫微斗数**
 
 **三、多用神冲突有决策树仲裁。** 调候、扶抑、格局、病药各执一词时该听谁的？`references/02` 给了一条五级优先级阶梯（先验从格 → 再急调候 → 扶抑定向 → 格局定点 → 病药校验），把流派之争收敛成一套可执行的取舍顺序。
 
-**四、排盘边界有回归测试兜底。** `tests/` 共 441 个测试（八字 158 + 梅花 49 + 六爻 43 + 紫微 72 + 奇门 75 + 手机号八星 23 + 命例复现 8 + 点星提醒 7 + 发布契约 6）。八字覆盖日期变更线、合婚乙方独立时区与完整双盘、节气秒级边界；梅花锁定农历小月、闰月与换算后年份；六爻锁定两种子时换日口径与默认值兼容；紫微锁定闰月十五、十六分界、晚子时及立春交接时刻；奇门直接断言跨年符头完整六元组、非法干支有界失败，以及置闰阈值保存与输出重放；手机号八星锁定相邻数字对、0/5 修饰、隐私脱敏、短号码、CLI、白话解读库、未分类边界、排序和 HTML 报告边界。四个命例的输出与文档中的命令逐字比对，正文的十神、藏干、起运、大运与流年事实也与引擎对照，专旺候选须披露缺少的组合条件；HTML 示例盘面及大运星运与引擎对照；既有古法定式、节气、未知时辰、大运、飞化、固定盘等回归继续保留。测试证明固定输入符合仓库中的预期，不等于覆盖所有年份、所有流派或独立证明外部 oracle；改动脚本后仍须运行 `./.venv/bin/python -m unittest discover -s tests`。
+**四、排盘边界有回归测试兜底。** `tests/` 有 440 多个测试，分别覆盖八字、梅花、六爻、紫微、奇门、手机号八星、命例复现、点星提醒和发布契约。八字覆盖日期变更线、合婚乙方独立时区与完整双盘、节气秒级边界；梅花锁定农历小月、闰月与换算后年份；六爻锁定两种子时换日口径与默认值兼容；紫微锁定闰月十五、十六分界、晚子时及立春交接时刻；奇门直接断言跨年符头完整六元组、非法干支有界失败，以及置闰阈值保存与输出重放；手机号八星锁定相邻数字对、0/5 修饰、隐私脱敏、短号码、CLI、白话解读库、未分类边界、排序和 HTML 报告边界。四个命例的输出与文档中的命令逐字比对，正文的十神、藏干、起运、大运与流年事实也与引擎对照，专旺候选须披露缺少的组合条件；HTML 示例盘面及大运星运与引擎对照；既有古法定式、节气、未知时辰、大运、飞化、固定盘等回归继续保留。测试证明固定输入符合仓库中的预期，不等于覆盖所有年份、所有流派或独立证明外部 oracle；改动脚本后仍须运行 `./.venv/bin/python -m unittest discover -s tests`。
 
 ---
 
@@ -479,6 +488,8 @@ HeiGe-SuanMing/
 │   ├── test_phone_energy.py      # 手机号八星回归测试（数字对、修饰、脱敏、CLI 与白话 HTML 报告）
 │   ├── test_star_nudge.py        # 第一次成功才提醒点星，失败与帮助不写标记
 │   └── test_release_contract.py  # 最低依赖、版本、文档与打印契约
+├── tools/
+│   └── compare_calendar.py       # 升级 lunar_python 前的新旧结果对拍
 ├── examples/
 │   └── 示例-八字命书.html         # 可视化命书样例（虚拟生辰，脱敏教学向）
 ├── assets/
@@ -493,8 +504,8 @@ HeiGe-SuanMing/
 ## 系统要求 Requirements
 
 - 任意"能读文件 + 跑 Python"的 AI Agent（推荐 Claude Code + Claude Opus 4.8）
-- Python 3.7 to 3.13
-- `lunar_python == 1.4.8`，固定排盘底座，升级前须跑完整回归
+- Python 3.8 to 3.14
+- `lunar_python`，版本锁定在 `requirements.txt`。升级前须跑完整回归，并用 `tools/compare_calendar.py` 做新旧对拍
 
 ---
 
@@ -506,7 +517,7 @@ HeiGe-SuanMing/
 
 **Layer 2 — the reading follows a fixed methodology, every claim cites its basis.** `SKILL.md` enforces a strict order: strength → useful god → structure → luck cycles → ten-gods/relatives → dimensional readings → guidance plus personalized health-cultivation and color/attire advice (lifestyle, diet, rest, and what to wear, tuned to the useful god, not folk "supplement what's missing"). Each statement notes its reasoning chain, no single-signal verdicts, full reasoning shown.
 
-**Grounded in the classics, checked by tests.** The `references/` knowledge base anchors methods back to canonical texts, including Yuanhai Ziping, Ditian Sui, Qiongtong Baojian, Ziping Zhenquan, and Sanming Tonghui. `cases/` ships four fully worked, desensitized readings. The suite contains 441 checks: Bazi 158, Meihua 49, Liu Yao 43, Zi Wei Dou Shu 72, Qi Men Dun Jia 75, Phone energy 23, documented examples 8, star reminders 7, and release contracts 6. They cover calendar and solar-term boundaries, unknown-hour output, leap months, midnight conventions, the international date line, partner time zones, fixed iztro anchors, two palace-by-palace Qi Men charts, a 35-case leap-adjustment battery, and phone-energy pair, privacy, short-number, reading-library, unclassified fallback, ordering, and HTML report boundaries. These tests establish repository behavior for fixed cases; they do not prove every year, school, or external oracle.
+**Grounded in the classics, checked by tests.** The `references/` knowledge base anchors methods back to canonical texts, including Yuanhai Ziping, Ditian Sui, Qiongtong Baojian, Ziping Zhenquan, and Sanming Tonghui. `cases/` ships four fully worked, desensitized readings. The suite contains more than 440 checks across Bazi, Meihua, Liu Yao, Zi Wei Dou Shu, Qi Men Dun Jia, phone energy, documented examples, star reminders, and release contracts. They cover calendar and solar-term boundaries, unknown-hour output, leap months, midnight conventions, the international date line, partner time zones, fixed iztro anchors, two palace-by-palace Qi Men charts, a 35-case leap-adjustment battery, and phone-energy pair, privacy, short-number, reading-library, unclassified fallback, ordering, and HTML report boundaries. These tests establish repository behavior for fixed cases; they do not prove every year, school, or external oracle.
 
 **A one-page visual report, delivered by default.** Once the requested reading is done, the agent renders it into a single elegant HTML scroll and opens it for you (just say so if you only want the text version): chart, five-element bars, luck timeline, dimensional readings, personalized health-cultivation and color/attire advice, and a full-screen close-up of the chart's pivotal element. The text stays verbatim-identical to the reading, and fonts fall back gracefully so nothing breaks offline. See the [live preview](https://raw.githack.com/HeiGeAi/HeiGe-SuanMing/main/examples/%E7%A4%BA%E4%BE%8B-%E5%85%AB%E5%AD%97%E5%91%BD%E4%B9%A6.html), built from a fictional birth date. (GitHub serves `.html` as source, so use this link rather than opening the file directly.)
 

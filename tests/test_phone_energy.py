@@ -125,7 +125,7 @@ class TestPhoneEnergyEngine(unittest.TestCase):
         )
         result = json.loads(completed.stdout)
         self.assertEqual("phone_energy", result["engine"])
-        self.assertEqual("0.2.0", result["engine_version"])
+        self.assertEqual("0.3.0", result["engine_version"])
         self.assertEqual("eight_star_v1", result["rules_profile"])
         self.assertEqual("1319", result["input"]["analysis_digits"])
 
@@ -142,11 +142,11 @@ class TestPhoneEnergyEngine(unittest.TestCase):
 
     @unittest.skipUnless(MODULE_AVAILABLE, "phone energy engine not implemented yet")
     def test_html_report_uses_project_visual_contract_and_masks_number(self):
-        result = analyze_phone_number("16654633612")
+        result = analyze_phone_number("13812345678")
         html = render_phone_energy_html(result)
         self.assertIn("手机号八星 · 结构报告", html)
-        self.assertIn("166****3612", html)
-        self.assertNotIn("16654633612", html)
+        self.assertIn("138****5678", html)
+        self.assertNotIn("13812345678", html)
         self.assertIn("#bb4232", html)
         self.assertIn("#c9a45c", html)
         self.assertIn("黑哥解读", html)
@@ -169,7 +169,8 @@ class TestPhoneEnergyEngine(unittest.TestCase):
 
     @unittest.skipUnless(MODULE_AVAILABLE, "phone energy engine not implemented yet")
     def test_reading_library_binds_evidence_to_actionable_guidance(self):
-        result = analyze_phone_number("16654633612")
+        # 8 位数字串，不可能是手机号；主导、次强和尾部各落在一颗星上
+        result = analyze_phone_number("16161812", number_kind="general")
         original = copy.deepcopy(result)
         reading = build_phone_energy_reading(result)
         self.assertEqual("eight_star_reading_v1", reading["version"])
@@ -177,8 +178,8 @@ class TestPhoneEnergyEngine(unittest.TestCase):
         self.assertEqual(["六煞", "五鬼", "绝命"], [item["star"] for item in reading["focus"]])
         self.assertEqual(4, len(reading["practice"]))
         self.assertTrue(all(item["metric"] for item in reading["present"]))
-        self.assertEqual(["16", "61"], [item["digits"] for item in reading["main"]["pairs"]])
-        self.assertEqual(8, reading["main"]["weight"])
+        self.assertEqual(["16", "61", "16", "61"], [item["digits"] for item in reading["main"]["pairs"]])
+        self.assertEqual(16, reading["main"]["weight"])
         self.assertIn("按当前规则识别出", reading["overview"])
         self.assertIn("用事实、感受、请求三句话", reading["overview"])
         self.assertEqual(result, original)
@@ -266,7 +267,7 @@ class TestPhoneEnergyEngine(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "phone-report.html"
             completed = subprocess.run(
-                [sys.executable, str(SCRIPT), "16654633612", "--html", str(output)],
+                [sys.executable, str(SCRIPT), "13812345678", "--html", str(output)],
                 cwd=ROOT,
                 check=True,
                 capture_output=True,
@@ -274,7 +275,51 @@ class TestPhoneEnergyEngine(unittest.TestCase):
             )
             self.assertTrue(output.exists())
             self.assertIn(str(output), completed.stdout)
-            self.assertIn("166****3612", output.read_text(encoding="utf-8"))
+            self.assertIn("138****5678", output.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(MODULE_AVAILABLE, "phone energy engine not implemented yet")
+    def test_html_without_path_writes_into_output_directory(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            completed = subprocess.run(
+                [sys.executable, str(SCRIPT), "13812345678", "--html"],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(0, completed.returncode, completed.stderr)
+            written = [p.relative_to(tmp).as_posix() for p in Path(tmp).rglob("*") if p.is_file()]
+            self.assertEqual(["output/手机号八星报告-5678.html"], written)
+
+    @unittest.skipUnless(MODULE_AVAILABLE, "phone energy engine not implemented yet")
+    def test_full_width_digits_match_half_width_result(self):
+        self.assertEqual(
+            analyze_phone_number("13812345678"),
+            analyze_phone_number("１３８－１２３４　５６７８"),
+        )
+
+    @unittest.skipUnless(MODULE_AVAILABLE, "phone energy engine not implemented yet")
+    def test_cli_reports_version(self):
+        completed = subprocess.run(
+            [sys.executable, str(SCRIPT), "--version"], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(0, completed.returncode, completed.stderr)
+        self.assertEqual("phone_energy v0.3.0", completed.stdout.strip())
+
+    @unittest.skipUnless(MODULE_AVAILABLE, "phone energy engine not implemented yet")
+    def test_missing_rule_files_do_not_leak_local_paths(self):
+        import tempfile
+
+        result = analyze_phone_number("1319")
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "phone_energy_rules_v1.json"
+            with patch("phone_energy._rules_path", return_value=missing):
+                for call in (lambda: analyze_phone_number("1319"),
+                             lambda: build_phone_energy_reading(result)):
+                    with self.assertRaises(ValueError) as caught:
+                        call()
+                    self.assertNotIn(tmp, str(caught.exception))
+                    self.assertIn(".json", str(caught.exception))
 
 
 if __name__ == "__main__":

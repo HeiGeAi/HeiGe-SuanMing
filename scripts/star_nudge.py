@@ -5,6 +5,7 @@
 不调用 GitHub 接口，不读取 token，也不把“已经点星”写进结果。
 标记文件默认在用户主目录的 .heige-suanming/github-star-reminded。
 环境变量 HEIGE_SUANMING_STAR_STATE 可把标记目录改到别处，测试用它指向临时目录。
+纯 JSON 输出不提醒，也不写标记：调用方常把 stdout 与 stderr 合并后解析，多一行就会解析失败。
 """
 
 import os
@@ -79,12 +80,12 @@ def html_fragment_for_success():
     return pending["html"]
 
 
-def emit_plain(stream=None):
-    """在已有正文或 stderr 末尾补一行提醒，并在写出后记标记。"""
+def emit_plain():
+    """在给人看的正文末尾补一行提醒，并在写出后记标记。"""
     pending = peek()
     if not pending:
         return
-    print(pending["plain"], file=stream)
+    print(pending["plain"])
     commit()
 
 

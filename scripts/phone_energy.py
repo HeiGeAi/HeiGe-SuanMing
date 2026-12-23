@@ -11,12 +11,13 @@ import html
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import star_nudge
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 RULE_PROFILE = "eight_star_v1"
 _LEVEL_STRENGTH = {"L1": 4, "L2": 3, "L3": 2, "L4": 1, None: 1}
 _STAR_ORDER = ("天医", "生气", "延年", "伏位", "绝命", "祸害", "五鬼", "六煞")
@@ -59,17 +60,18 @@ def _load_profile(profile: str) -> Dict[str, Any]:
     try:
         data = json.loads(_rules_path().read_text(encoding="utf-8"))
     except OSError as exc:
-        raise PhoneEnergyError("八星规则文件不可读取：{}".format(_rules_path())) from exc
+        raise PhoneEnergyError("八星规则文件不可读取：{}".format(_rules_path().name)) from exc
     if data.get("profile") != profile or not data.get("stars"):
-        raise PhoneEnergyError("八星规则文件格式错误：{}".format(_rules_path()))
+        raise PhoneEnergyError("八星规则文件格式错误：{}".format(_rules_path().name))
     return data
 
 
 def normalize_number(value: Any) -> str:
-    """只保留数字，拒绝不含数字的输入。"""
+    """只保留数字并统一成半角 0-9，拒绝不含数字的输入。"""
     if value is None:
         raise PhoneEnergyError("至少需要一个数字")
-    digits = re.sub(r"\D", "", str(value))
+    # 中文输入法常打出全角数字，不转半角会查不到任何八星组合却照常出报告
+    digits = re.sub(r"[^0-9]", "", unicodedata.normalize("NFKC", str(value)))
     if not digits:
         raise PhoneEnergyError("至少需要一个数字")
     return digits
@@ -238,13 +240,14 @@ def analyze_phone_number(
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="八星手机号结构分析")
+    parser.add_argument("--version", action="version", version="phone_energy v{}".format(__version__))
     parser.add_argument("number", help="手机号或数字串，可含空格、短横线和括号")
     parser.add_argument("--kind", choices=["mobile", "plate", "address", "general"], default="mobile")
-    parser.add_argument("--profile", default=RULE_PROFILE)
+    parser.add_argument("--profile", default=RULE_PROFILE, help="八星规则版本，目前只有 {}".format(RULE_PROFILE))
     parser.add_argument("--exclude-leading-one", action="store_true", help="手机号分析时排除固定首位 1")
     parser.add_argument("--json", action="store_true", dest="as_json", help="输出 JSON")
     parser.add_argument("--pretty", action="store_true", help="JSON 缩进输出")
-    parser.add_argument("--html", nargs="?", const="", metavar="PATH", help="生成项目统一风格的 HTML 报告，可选输出路径")
+    parser.add_argument("--html", nargs="?", const="", metavar="PATH", help="生成项目统一风格的 HTML 报告，可选输出路径，不填写入当前目录的 output/")
     return parser
 
 
@@ -286,7 +289,7 @@ def build_phone_energy_reading(result: Dict[str, Any]) -> Dict[str, Any]:
     try:
         library = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise PhoneEnergyError("八星解读文案不可读取：{}".format(path)) from exc
+        raise PhoneEnergyError("八星解读文案不可读取：{}".format(path.name)) from exc
     if (not isinstance(library, dict)
             or library.get("version") != READING_VERSION
             or library.get("rules_profile") != result.get("rules_profile")
@@ -519,7 +522,7 @@ def _result_distribution(result: Dict[str, Any]) -> str:
 def _default_html_path(result: Dict[str, Any]) -> Path:
     masked = str(result.get("input", {}).get("masked", "号码"))
     suffix = re.sub(r"[^0-9]", "", masked[-4:]) or "脱敏"
-    return Path.cwd() / "手机号八星报告-{}.html".format(suffix)
+    return Path.cwd() / "output" / "手机号八星报告-{}.html".format(suffix)
 
 
 def render_phone_energy_html(result: Dict[str, Any], star_nudge_html: str = "") -> str:
@@ -685,7 +688,6 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.as_json:
         indent = 2 if args.pretty else None
         print(json.dumps(result, ensure_ascii=False, indent=indent, sort_keys=bool(args.pretty)))
-        star_nudge.emit_plain(sys.stderr)
     else:
         _print_text(result)
         star_nudge.emit_plain()

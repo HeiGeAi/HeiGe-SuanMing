@@ -720,7 +720,6 @@ def main():
         ap.error(str(e))
     if a.json:
         print(json.dumps(pan, ensure_ascii=False, indent=2))
-        star_nudge.emit_plain(sys.stderr)
     else:
         print(render_text(pan))
         star_nudge.emit_plain()

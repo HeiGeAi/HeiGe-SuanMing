@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # lunar_python 升级会触发 CI 的 calendar-diff，新旧结果有差异时须人工核对后再合并
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

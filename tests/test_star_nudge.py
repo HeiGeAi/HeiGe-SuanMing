@@ -78,24 +78,26 @@ class TestStarNudge(unittest.TestCase):
             self.assertNotIn(star_nudge.SENTENCE, phone.stdout)
             self.assertNotIn(star_nudge.SENTENCE, phone.stderr)
 
-    def test_json_stdout_stays_parseable_and_stderr_reminds_once(self):
+    def test_json_output_never_reminds_and_survives_merged_streams(self):
         for script, args in TEXT_COMMANDS:
             with self.subTest(script=script):
                 with tempfile.TemporaryDirectory() as tmp:
-                    first = _run(script, args + ["--json"], tmp)
-                    self.assertEqual(0, first.returncode, first.stderr)
-                    self.assertNotIn(star_nudge.SENTENCE, first.stdout)
-                    self.assertNotIn(star_nudge.REPO_URL, first.stdout)
-                    payload = json.loads(first.stdout)
-                    self.assertNotIn(star_nudge.SENTENCE, json.dumps(payload, ensure_ascii=False))
-                    self.assertIn(star_nudge.plain_line(), first.stderr)
-                    self.assertTrue((Path(tmp) / star_nudge.MARKER_NAME).is_file())
+                    merged = subprocess.run(
+                        [PY, str(SCRIPTS / script), *args, "--json"],
+                        cwd=str(ROOT),
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT,
+                        text=True,
+                        env=_env(tmp),
+                    )
+                    self.assertEqual(0, merged.returncode, merged.stdout)
+                    json.loads(merged.stdout)
+                    self.assertNotIn(star_nudge.SENTENCE, merged.stdout)
+                    self.assertEqual([], list(Path(tmp).iterdir()))
 
-                    second = _run(script, args + ["--json"], tmp)
-                    self.assertEqual(0, second.returncode, second.stderr)
-                    json.loads(second.stdout)
-                    self.assertNotIn(star_nudge.SENTENCE, second.stdout)
-                    self.assertNotIn(star_nudge.SENTENCE, second.stderr)
+                    text = _run(script, args, tmp)
+                    self.assertEqual(0, text.returncode, text.stderr)
+                    self.assertIn(star_nudge.plain_line(), text.stdout)
 
     def test_html_and_terminal_text_share_one_reminder_without_claiming_star(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -12,25 +12,64 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ['3.7', '3.13']
+        python-version: ['3.8', '3.11', '3.14']
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests
 
-  pip-audit:
-    runs-on: ubuntu-22.04
+  # 主分支保护只认这一项，调整上面的 Python 版本时不用再改仓库设置
+  ci-ok:
+    if: always()
+    needs: [test]
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - name: 测试矩阵必须全部通过
+        env:
+          TEST_RESULT: ${{ needs.test.result }}
+        run: test "$TEST_RESULT" = "success"
+
+  # 依赖锁定有变化时，逐条比较新旧历法结果。有差异会变红，须人工核对历书后再合并
+  calendar-diff:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.13'
+          python-version: '3.14'
+      - name: 对拍新旧历法库
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git show "$BASE_SHA:requirements.txt" > "$RUNNER_TEMP/old.txt"
+          if cmp -s "$RUNNER_TEMP/old.txt" requirements.txt; then
+            echo "依赖没有变化，跳过对拍"
+            exit 0
+          fi
+          python -m venv "$RUNNER_TEMP/old"
+          python -m venv "$RUNNER_TEMP/new"
+          "$RUNNER_TEMP/old/bin/pip" install -r "$RUNNER_TEMP/old.txt"
+          "$RUNNER_TEMP/new/bin/pip" install -r requirements.txt
+          "$RUNNER_TEMP/old/bin/python" tools/compare_calendar.py dump "$RUNNER_TEMP/old.json"
+          "$RUNNER_TEMP/new/bin/python" tools/compare_calendar.py dump "$RUNNER_TEMP/new.json"
+          python tools/compare_calendar.py diff "$RUNNER_TEMP/old.json" "$RUNNER_TEMP/new.json"
+
+  pip-audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
       - run: python -m pip install pip-audit
       - run: pip-audit -r requirements.txt

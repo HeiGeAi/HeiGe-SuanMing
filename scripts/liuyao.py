@@ -271,7 +271,6 @@ def main():
     if args.json:
         import json
         print(json.dumps(pan, ensure_ascii=False, indent=2))
-        star_nudge.emit_plain(sys.stderr)
     else:
         yao_bits = [1 if m in (7, 9) else 0 for m in marks]
         print(render_text(pan, yao_bits, args.query))
